@@ -8,6 +8,7 @@ const NS = "disiplin40:";
 const KEY_HABITS = NS + "habits";
 const KEY_START = NS + "start";
 const KEY_THEME = NS + "theme";
+const KEY_IMAGE = NS + "image";   // last image template and color; not part of a backup
 const DAY_PREFIX = NS + "day:";
 const TASKS_PREFIX = NS + "tasks:";
 
@@ -534,45 +535,6 @@ function noteSave(ok){
   if(banner) banner.hidden = !saveFailed;
 }
 
-function exportData(){
-  const dump = {app:"disiplin-40", version:1, exported:new Date().toISOString(),
-    habits:store.get(KEY_HABITS, []), start:store.get(KEY_START, null), days:{}, tasks:{}};
-  storedDayKeys().forEach(dk => { dump.days[dk] = store.get(DAY_PREFIX+dk); });
-  storedTaskKeys().forEach(dk => { dump.tasks[dk] = store.get(TASKS_PREFIX+dk); });
-  const blob = new Blob([JSON.stringify(dump, null, 2)], {type:"application/json"});
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = `disiplin-backup-${dateKey(new Date())}.json`;
-  document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 150);
-}
-
-function readBackup(dump){
-  if(!isPlainObject(dump) || dump.app !== "disiplin-40" || !Array.isArray(dump.habits)) return null;
-  const datedEntries = (obj, valid) => isPlainObject(obj) ? Object.entries(obj).filter(([dk, v]) => isDateKey(dk) && valid(v)) : [];
-  return {
-    exported: typeof dump.exported === "string" ? dump.exported.slice(0, 10) : "",
-    habits: dump.habits.filter(h => isPlainObject(h) && typeof h.id === "string"),
-    start: isDateKey(dump.start) ? dump.start : dateKey(new Date()),
-    days: datedEntries(dump.days, isPlainObject),
-    tasks: datedEntries(dump.tasks, Array.isArray),
-  };
-}
-
-async function importFromFile(file){
-  let backup = null;
-  try{ backup = readBackup(JSON.parse(await file.text())); }catch(e){}
-  if(!backup){ alert("This file is not a Discipline backup."); return; }
-  const from = backup.exported ? ` from ${backup.exported}` : "";
-  if(!confirm(`Replace all current data with this backup${from}?\n${backup.habits.length} habits, ${backup.days.length} days of records.`)) return;
-  clearAppData();
-  habits = backup.habits; saveHabits();
-  startDate = backup.start; store.set(KEY_START, startDate);
-  backup.days.forEach(([dk, rec]) => store.set(DAY_PREFIX+dk, rec));
-  backup.tasks.forEach(([dk, tasks]) => store.set(TASKS_PREFIX+dk, tasks));
-  rolloverTasks();
-  render();
-}
-
 function clearAppData(){
   storedDayKeys().forEach(dk => store.remove(DAY_PREFIX+dk));
   storedTaskKeys().forEach(dk => store.remove(TASKS_PREFIX+dk));
@@ -828,12 +790,13 @@ function bindControls(){
   };
   $("saveWarnExport").onclick = exportData;
   bindMenu();
+  bindImagePicker();
 }
 
 function bindMenu(){
   const panel = $("menuPanel"), button = $("menuBtn");
-  const main = $("menuMain"), habitSub = $("menuHabit"), addSub = $("menuAdd"), themeSub = $("menuTheme"), startSub = $("menuStart");
-  const backToMain = () => { main.style.display = "block"; [habitSub, addSub, themeSub, startSub].forEach(el => el.classList.remove("show")); };
+  const main = $("menuMain"), habitSub = $("menuHabit"), addSub = $("menuAdd"), themeSub = $("menuTheme"), startSub = $("menuStart"), exportSub = $("menuExport");
+  const backToMain = () => { main.style.display = "block"; [habitSub, addSub, themeSub, startSub, exportSub].forEach(el => el.classList.remove("show")); };
   const showSub = el => { main.style.display = "none"; el.classList.add("show"); };
   const closeMenu = () => { panel.classList.remove("open"); backToMain(); };
 
@@ -918,7 +881,10 @@ function bindMenu(){
     editing = true; expanded = null; closeMenu(); render();
   };
   $("mDefaults").onclick = () => { addDefaultHabits(); closeMenu(); render(); };
-  $("mExport").onclick = () => { closeMenu(); exportData(); };
+  $("mExport").onclick = (e) => { e.stopPropagation(); showSub(exportSub); whenIdle().then(preparePdf).catch(() => {}); };
+  [["exportJson", exportData], ["exportCsv", exportCsv], ["exportPdf", exportPdf], ["exportPng", openImagePicker]].forEach(([id, action]) => {
+    $(id).onclick = () => { closeMenu(); action().catch?.(e => alert(e.message)); };
+  });
   $("mImport").onclick = () => { closeMenu(); $("importFile").click(); };
   $("importFile").onchange = (e) => { const file = e.target.files[0]; e.target.value = ""; if(file) importFromFile(file); };
 

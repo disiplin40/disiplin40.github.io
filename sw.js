@@ -1,5 +1,6 @@
-const CACHE = "disiplin-v19";
-const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-16.png", "./favicon-32.png", "./logo-1c.svg"];
+const CACHE = "disiplin-v22";
+const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./backup.js", "./cards.js", "./report.js", "./picker.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-16.png", "./favicon-32.png", "./logo-1c.svg",
+  "./fonts/archivo-narrow.woff2", "./fonts/archivo-poster.woff2", "./fonts/archivo-wide.woff2", "./fonts/besley.woff2", "./fonts/franklin-black.woff2", "./fonts/jost.woff2", "./fonts/martian-mono.woff2", "./fonts/national-park.woff2", "./fonts/newsreader-display.woff2", "./fonts/newsreader-text.woff2", "./fonts/public-sans.woff2"];
 // GitHub Pages lets the browser reuse files for 10 minutes, so a plain fetch here could store the previous version.
 const fresh = url => new Request(url, {cache: "reload"});
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(fresh)))); self.skipWaiting(); });

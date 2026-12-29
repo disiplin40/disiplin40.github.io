@@ -43,7 +43,7 @@
     <button class="menurow danger" id="mReset"><span class="mi">↺</span>Reset Data</button>
     <button class="menurow" id="mExport"><span class="mi">↧</span>Export Data</button>
     <button class="menurow" id="mImport"><span class="mi">↥</span>Import Data</button>
-    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden>
   </div>
   <div id="menuHabit" class="submenu">
     <button class="mback" data-back>‹ Back</button>
@@ -89,6 +89,13 @@
   <div id="menuTheme" class="submenu">
     <button class="mback" data-back>‹ Back</button>
     <div class="msub-inner"><div class="themegrid" id="themeGrid"></div></div>
+  </div>
+  <div id="menuExport" class="submenu">
+    <button class="mback" data-back>‹ Back</button>
+    <button class="menurow" id="exportJson">JSON <small>Complete backup</small></button>
+    <button class="menurow" id="exportCsv">CSV <small>Excel / Sheets, restorable</small></button>
+    <button class="menurow" id="exportPdf">PDF <small>40-day report</small></button>
+    <button class="menurow" id="exportPng">Image <small>10 styles, 6 colors</small></button>
   </div>
 </div>
 <div class="wrap">
@@ -177,6 +184,19 @@
   </div>
 </div>
 
+<dialog id="imageDialog" class="imgdialog" aria-labelledby="imageTitle">
+  <div class="imgbox">
+    <div class="imghead"><h2 id="imageTitle">Progress image</h2><button id="imageClose" type="button" aria-label="Close">✕</button></div>
+    <div id="imagePreview" class="imgpreview"></div>
+    <div class="imgpanel">
+      <fieldset><legend>Template</legend><div id="imageTemplates" class="imgtemplates"></div></fieldset>
+      <fieldset><legend>Color</legend><div id="imageColors" class="imgcolors"></div></fieldset>
+      <p id="imageError" class="imgerror" role="alert" hidden>This image could not be drawn. Try another template.</p>
+      <button id="imageSave" class="imgsave" type="button" disabled>Save image</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="barwrap">
   <div class="bar">
     <button class="primary" id="doneBtn">Done editing</button>
@@ -184,6 +204,10 @@
 </div>
 
 <!-- A classic script on purpose: ES modules do not load from file://, and the README says index.html can be opened directly. -->
+<script src="backup.js"></script>
+<script src="cards.js"></script>
+<script src="report.js"></script>
+<script src="picker.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

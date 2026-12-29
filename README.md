@@ -19,7 +19,8 @@ progressive web app (PWA) — no build step, no dependencies, no backend.
 - **6 themes** — Dark, Light, Pink, Pastel, Forest, Ocean
 - **Responsive layout** — phones keep a single column; wide screens show the date and tasks beside a two-column habit list
 - **Offline-first** — installable to the home screen, works with no connection
-- **Local data** — everything stays in the browser; export to JSON and import it back anytime
+- **Progress image** — ten templates in the six theme colors, with a preview before saving
+- **Local data** — everything stays in the browser; export JSON, CSV, PDF, or an image; import JSON or CSV
 
 ## Usage
 
@@ -47,8 +48,12 @@ cached files until that name changes.
 ## Data
 
 Stored in the browser's `localStorage` on the device you use, under keys that start with
-`disiplin40:`. It is not synced across devices. Use **Export data** for a JSON backup and
-**Import data** to restore one (it replaces the current data); **Reset data** clears everything and leaves an empty habit list.
+`disiplin40:`. It is not synced across devices. **Export Data** offers a complete JSON backup,
+a restorable CSV for Excel/Sheets, a PDF report, and a PNG progress image. **Import Data** accepts
+JSON and CSV and asks before replacing current data. CSV exports with a UTF-8 BOM and semicolon
+separator for Excel in Indonesia; import also accepts comma-separated CSV. Use ISO dates
+(`YYYY-MM-DD`) when edited dates remain ambiguous. PDF is an A4 report in the current theme; PNG is a share card
+without private notes or emotions; the last template and color stay on the device and are not part of a backup. **Reset Data** clears everything and leaves an empty habit list.
 If the browser refuses to save, a red bar asks you to export a backup.
 
 ## Structure
@@ -57,6 +62,11 @@ If the browser refuses to save, a red bar asks you to export a backup.
 index.html            page markup
 styles.css            styles and the six themes
 app.js                app logic (storage, daily view, tasks, summary, menu)
+backup.js             import, export, and the report figures
+cards.js              the ten image templates
+report.js             the PDF report
+picker.js             template and color picker for the image
+fonts/                fonts of the image templates and the PDF (SIL OFL 1.1, see fonts/OFL.txt)
 manifest.webmanifest  PWA metadata
 sw.js                 service worker (offline cache)
 icon-192.png          app icon
