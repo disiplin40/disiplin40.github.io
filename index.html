@@ -9,25 +9,49 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Discipline">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
 <button id="menuBtn" class="menubtn" aria-label="Menu">☰</button>
 <div id="menuPanel" class="menupanel">
   <div id="menuMain">
+    <button class="menurow" id="mDefaults"><span class="mi">＋</span>Add default habits</button>
+    <button class="menurow" id="mHabitNav"><span class="mi">＋</span>Add habit</button>
+    <button class="menurow" id="mEdit"><span class="mi">✎</span>Edit Habits</button>
     <button class="menurow" id="mAddNav"><span class="mi">＋</span>Add Additional Task</button>
     <button class="menurow" id="mThemeNav"><span class="mi">◐</span>Change Theme</button>
     <button class="menurow" id="mStartNav"><span class="mi">▦</span>Challenge start date</button>
-    <button class="menurow" id="mEdit"><span class="mi">✎</span>Edit Habits</button>
-    <button class="menurow" id="mDefaults"><span class="mi">＋</span>Add default habits</button>
     <button class="menurow danger" id="mReset"><span class="mi">↺</span>Reset Data</button>
     <button class="menurow" id="mExport"><span class="mi">↧</span>Export Data</button>
     <button class="menurow" id="mImport"><span class="mi">↥</span>Import Data</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <div id="menuHabit" class="submenu">
+    <button class="mback" data-back>‹ Back</button>
+    <form id="habitForm" class="msub-inner habitform">
+      <label for="habitName">Habit name</label>
+      <input id="habitName" type="text" maxlength="140" required placeholder="e.g. Fast on Monday and Thursday">
+      <label for="habitTime">Time <span class="form-optional">(optional)</span></label>
+      <input id="habitTime" type="time">
+      <fieldset>
+        <legend>Repeat</legend>
+        <label><input type="radio" name="habitRepeat" value="daily" checked> Every day</label>
+        <label><input type="radio" name="habitRepeat" value="days"> Selected days</label>
+        <div id="habitDays" class="habit-days" hidden></div>
+        <p id="habitDaysError" class="habit-error" role="alert" hidden>Choose at least one day.</p>
+        <label><input type="radio" name="habitRepeat" value="hijri"> Hijri dates</label>
+        <div id="habitHijri" hidden></div>
+        <p id="habitHijriError" class="habit-error" role="alert" hidden>Choose at least one Hijri date.</p>
+      </fieldset>
+      <p class="habit-hint">Habits repeat on scheduled days. Additional tasks are one-time reminders.</p>
+      <button class="habit-submit" type="submit">Add habit</button>
+    </form>
   </div>
   <div id="menuAdd" class="submenu">
     <button class="mback" data-back>‹ Back</button>
@@ -61,8 +85,13 @@
   </div>
 
   <header class="top">
-    <h1 class="top-title">Discipline</h1>
-    <div class="top-sub">40 days toward discipline</div>
+    <div class="top-brand">
+      <img class="top-logo" src="logo-1c.svg" width="36" height="36" alt="">
+      <div class="top-copy">
+        <h1 class="top-title">Discipline</h1>
+        <div class="top-sub">40 days toward discipline</div>
+      </div>
+    </div>
   </header>
 
   <div class="banner">
@@ -82,6 +111,7 @@
   </div>
 
   <div id="viewDaily">
+  <div class="date-pane">
   <div class="nav">
     <button id="prev" aria-label="Previous day">‹</button>
     <button class="navmid" id="calBtn" aria-label="Open calendar" aria-expanded="false">
@@ -92,11 +122,14 @@
   <button class="backtoday" id="todayBtn">Back to today</button>
 
   <div class="week" id="week"></div>
+  </div>
 
+  <div class="habit-pane">
   <h2 class="sec-title">Habits</h2>
   <div id="list"></div>
 
   <button class="add" id="addBtn">＋ Add habit</button>
+  </div>
 
   <div class="tsec">
     <div class="tsec-head">

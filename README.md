@@ -5,11 +5,11 @@ progressive web app (PWA) — no build step, no dependencies, no backend.
 
 ## Features
 
-- **19 default habits** — the daily worship and personal routine, including scheduled fasting; existing users can add missing defaults from the menu without replacing records
+- **Empty start, 19 optional defaults** — a new user begins with no habits; **Add default habits** in the menu adds the daily worship and personal routine, including scheduled fasting
 - **Yes / no marking** — ✓ done · ✕ not done; write partial results (for example "8 of 12") in the notes
 - **Flexible start date** — choose Day 1 from the menu, including a future date; changing it keeps existing records
-- **Schedules** — a habit runs every day, on chosen weekdays, or on the 13th–15th of the Hijri
-  month (Umm al-Qura calendar adjusted back one day); off-schedule habits are dimmed and do not count that day
+- **Schedules** — a habit runs every day, on chosen weekdays, or on chosen Hijri dates
+  (Umm al-Qura calendar adjusted back one day); off-schedule habits are dimmed and do not count that day
 - **Calendar and Hijri dates** — the week strip still moves one day at a time; tap the date heading to open a month
   calendar and jump to any day. Both show the Hijri day (Umm al-Qura), with 13–15 Hijri in bold and a dot for the day's done rate
 - **Emotion log** — six emotions with emoji, plus "why" and "what could be better" notes per habit
@@ -17,6 +17,7 @@ progressive web app (PWA) — no build step, no dependencies, no backend.
 - **Summary** — done rate, streaks, daily progress, habit consistency and emotion spread,
   filterable by period (7 days / 30 days / this month / all / custom range)
 - **6 themes** — Dark, Light, Pink, Pastel, Forest, Ocean
+- **Responsive layout** — phones keep a single column; wide screens show the date and tasks beside a two-column habit list
 - **Offline-first** — installable to the home screen, works with no connection
 - **Local data** — everything stays in the browser; export to JSON and import it back anytime
 
@@ -24,14 +25,14 @@ progressive web app (PWA) — no build step, no dependencies, no backend.
 
 Open `index.html` in a browser, or host it (see below) and add it to your home screen.
 
-- Existing installations keep their saved habits; use **Add default habits** in the menu to add missing defaults without changing records or the start date
+- The habit list starts empty. Use **Add default habits** in the ☰ menu to add the 19 defaults; it only adds missing ones and never changes existing habits, records or the start date
+- Use **Add habit** in the menu to enter a name, optional time, and repeat on every day, selected weekdays, or selected Hijri dates. **Add Additional Task** is for one-time reminders.
 - Open **Challenge start date** in the menu, choose your Day 1 and save; before that date, the banner shows when it starts
 - Tap the circle to cycle a habit: ✓ → ✕ → blank
 - Tap the ▾ button to open emotions and notes
 - Use the ‹ › arrows or the week strip to move between days, or tap the date heading to pick from a month calendar
 - In the month calendar, tap its heading to choose a month, then tap the year heading for a 12-year period; use the arrows to browse periods
-- In **Edit habits**, tap the weekday chips (or 13–15 Hijri) under a habit to set its schedule;
-  with none selected the habit runs every day
+- In **Edit habits**, tap weekday chips and **Hijri dates** to combine both schedules. Pick one or more dates from 1–30. Date 30 is skipped in Hijri months with only 29 days. Existing 13–15 Hijri habits stay active on dates 13, 14, and 15.
 - Switch to **Summary** for charts
 
 ## Deploy
@@ -47,7 +48,7 @@ cached files until that name changes.
 
 Stored in the browser's `localStorage` on the device you use, under keys that start with
 `disiplin40:`. It is not synced across devices. Use **Export data** for a JSON backup and
-**Import data** to restore one (it replaces the current data); **Reset data** clears everything.
+**Import data** to restore one (it replaces the current data); **Reset data** clears everything and leaves an empty habit list.
 If the browser refuses to save, a red bar asks you to export a backup.
 
 ## Structure

@@ -189,15 +189,22 @@ function hijriRange(first, last){
   return `${a.month} ${a.year} – ${b.month} ${b.year}`;
 }
 const habitDays = h => Array.isArray(h.days) ? h.days : [];
+function hijriDates(h){
+  if(h.hijri === true) return AYYAMUL_BID;
+  if(!Array.isArray(h.hijri)) return [];
+  return [...new Set(h.hijri.filter(n => Number.isInteger(n) && n >= 1 && n <= 30))].sort((a, b) => a - b);
+}
 function isScheduled(h, dk){
   const days = habitDays(h);
-  if(!days.length && !h.hijri) return true;
-  return days.includes(parseKey(dk).getDay()) || (!!h.hijri && AYYAMUL_BID.includes(hijriDay(dk)));
+  const dates = hijriDates(h);
+  if(!days.length && !dates.length) return true;
+  return days.includes(parseKey(dk).getDay()) || dates.includes(hijriDay(dk));
 }
 function scheduleLabel(h){
   const days = habitDays(h);
   const parts = days.length ? [WEEKDAY_ORDER.filter(n => days.includes(n)).map(n => WEEK_LABELS[WEEKDAY_ORDER.indexOf(n)]).join(", ")] : [];
-  if(h.hijri) parts.push("13–15 Hijri");
+  const dates = hijriDates(h);
+  if(dates.length) parts.push(dates.join(",") === "13,14,15" ? "Hijri 13–15" : `Hijri ${dates.join(", ")}`);
   return parts.join(" + ");
 }
 
@@ -310,7 +317,7 @@ function renderWeek(){
 function renderHabits(){
   const list = $("list"); list.innerHTML = "";
   if(habits.length === 0){
-    list.innerHTML = `<div class="empty">No habits yet.<br>Tap “Edit habits” and add one to begin.</div>`;
+    list.innerHTML = `<div class="empty">No habits yet.<br>Open the ☰ menu, then choose “Add default habits” or “Add habit”.</div>`;
     return;
   }
   const dk = dateKey(sel), day = getDay(dk);
@@ -352,6 +359,33 @@ function habitEditRow(h, idx){
   return row;
 }
 
+function toggleHabitDay(h, n, normalizeAll = true){
+  const days = habitDays(h).includes(n) ? habitDays(h).filter(x => x !== n) : [...habitDays(h), n];
+  if(days.length && !(normalizeAll && days.length === 7 && !hijriDates(h).length)) h.days = days.sort();
+  else delete h.days;
+}
+function hijriDatePicker(h, onChange){
+  const panel = document.createElement("div"); panel.className = "hijri-picker";
+  const buttons = Array.from({length:30}, (_, i) => {
+    const day = i + 1, button = document.createElement("button");
+    button.type = "button"; button.className = "schip"; button.textContent = day;
+    button.setAttribute("aria-label", `Hijri day ${day}`);
+    button.onclick = () => {
+      const dates = hijriDates(h);
+      const next = dates.includes(day) ? dates.filter(n => n !== day) : [...dates, day].sort((a, b) => a - b);
+      if(next.length) h.hijri = next; else delete h.hijri;
+      refresh(); onChange();
+    };
+    panel.append(button);
+    return {day, button};
+  });
+  const refresh = () => buttons.forEach(({day, button}) => {
+    const on = hijriDates(h).includes(day);
+    button.classList.toggle("on", on); button.setAttribute("aria-pressed", String(on));
+  });
+  refresh();
+  return {panel, refresh};
+}
 function scheduleRow(h){
   const row = document.createElement("div"); row.className = "sched";
   const hint = document.createElement("span"); hint.className = "sched-hint";
@@ -365,15 +399,14 @@ function scheduleRow(h){
     b.onclick = () => { toggle(); refresh(); saveHabits(); };
     chips.push({b, on}); row.appendChild(b);
   };
-  WEEKDAY_ORDER.forEach((n, i) => addChip(WEEK_LABELS[i], () => habitDays(h).includes(n), () => {
-    const days = habitDays(h).includes(n) ? habitDays(h).filter(x => x !== n) : [...habitDays(h), n];
-    if(days.length && !(days.length === 7 && !h.hijri)) h.days = days.sort(); else delete h.days;
-  }));
-  addChip("13–15 Hijri", () => !!h.hijri, () => {
-    if(h.hijri) delete h.hijri; else h.hijri = true;
-    if(habitDays(h).length === 7 && !h.hijri) delete h.days;
-  });
+  WEEKDAY_ORDER.forEach((n, i) => addChip(WEEK_LABELS[i], () => habitDays(h).includes(n), () => toggleHabitDay(h, n)));
+  const picker = hijriDatePicker(h, () => { refresh(); saveHabits(); });
+  const hijriButton = document.createElement("button");
+  hijriButton.type = "button"; hijriButton.className = "schip"; hijriButton.textContent = "Hijri dates";
+  hijriButton.onclick = () => { picker.panel.hidden = !picker.panel.hidden; };
+  chips.push({b:hijriButton, on:() => hijriDates(h).length > 0}); row.appendChild(hijriButton);
   row.appendChild(hint);
+  picker.panel.hidden = true; row.appendChild(picker.panel);
   refresh();
   return row;
 }
@@ -550,7 +583,7 @@ function clearAppData(){
 
 function resetAllData(){
   clearAppData();
-  habits = defaultHabits(); saveHabits();
+  habits = []; saveHabits();
   startDate = dateKey(new Date()); store.set(KEY_START, startDate);
   render();
 }
@@ -799,8 +832,8 @@ function bindControls(){
 
 function bindMenu(){
   const panel = $("menuPanel"), button = $("menuBtn");
-  const main = $("menuMain"), addSub = $("menuAdd"), themeSub = $("menuTheme"), startSub = $("menuStart");
-  const backToMain = () => { main.style.display = "block"; [addSub, themeSub, startSub].forEach(el => el.classList.remove("show")); };
+  const main = $("menuMain"), habitSub = $("menuHabit"), addSub = $("menuAdd"), themeSub = $("menuTheme"), startSub = $("menuStart");
+  const backToMain = () => { main.style.display = "block"; [habitSub, addSub, themeSub, startSub].forEach(el => el.classList.remove("show")); };
   const showSub = el => { main.style.display = "none"; el.classList.add("show"); };
   const closeMenu = () => { panel.classList.remove("open"); backToMain(); };
 
@@ -813,6 +846,54 @@ function bindMenu(){
     if(panel.classList.contains("open") && !panel.contains(e.target) && e.target !== button) closeMenu();
   });
   document.querySelectorAll("[data-back]").forEach(b => b.onclick = (e) => { e.stopPropagation(); backToMain(); });
+  const habitForm = $("habitForm"), habitDaysEl = $("habitDays"), habitDaysError = $("habitDaysError");
+  const habitHijri = $("habitHijri"), habitHijriError = $("habitHijriError");
+  const draft = {};
+  const picker = hijriDatePicker(draft, () => { habitHijriError.hidden = true; });
+  habitHijri.append(picker.panel);
+  const dayButtons = WEEKDAY_ORDER.map((n, i) => {
+    const chip = document.createElement("button");
+    chip.type = "button"; chip.className = "schip"; chip.textContent = WEEK_LABELS[i];
+    chip.onclick = () => { toggleHabitDay(draft, n, false); refreshDays(); habitDaysError.hidden = true; };
+    habitDaysEl.append(chip);
+    return {n, chip};
+  });
+  const refreshDays = () => dayButtons.forEach(({n, chip}) => {
+    const on = habitDays(draft).includes(n);
+    chip.classList.toggle("on", on); chip.setAttribute("aria-pressed", String(on));
+  });
+  const repeatMode = () => habitForm.querySelector('input[name="habitRepeat"]:checked').value;
+  habitForm.querySelectorAll('input[name="habitRepeat"]').forEach(radio => radio.onchange = () => {
+    habitDaysEl.hidden = repeatMode() !== "days";
+    habitHijri.hidden = repeatMode() !== "hijri";
+    habitDaysError.hidden = true; habitHijriError.hidden = true;
+  });
+  $("mHabitNav").onclick = (e) => {
+    e.stopPropagation();
+    habitForm.reset(); delete draft.days; delete draft.hijri; refreshDays(); picker.refresh();
+    habitDaysEl.hidden = true; habitHijri.hidden = true;
+    habitDaysError.hidden = true; habitHijriError.hidden = true;
+    showSub(habitSub); $("habitName").focus();
+  };
+  habitForm.onsubmit = e => {
+    e.preventDefault();
+    if(!habitForm.reportValidity()) return;
+    const mode = repeatMode();
+    if(mode === "days" && !habitDays(draft).length){
+      habitDaysError.hidden = false; dayButtons[0].chip.focus(); return;
+    }
+    if(mode === "hijri" && !hijriDates(draft).length){
+      habitHijriError.hidden = false; picker.panel.querySelector("button").focus(); return;
+    }
+    const habit = {id:"h"+Date.now(), name:$("habitName").value.trim(), time:$("habitTime").value};
+    if(!habit.name){ $("habitName").setCustomValidity("Enter a habit name."); $("habitName").reportValidity(); $("habitName").setCustomValidity(""); return; }
+    if(mode === "days") habit.days = [...habitDays(draft)];
+    if(mode === "hijri") habit.hijri = [...hijriDates(draft)];
+    habits.push(habit); saveHabits();
+    editing = false; closeMenu();
+    if(view !== "daily") setView("daily"); else render();
+    button.focus();
+  };
   $("mAddNav").onclick = (e) => { e.stopPropagation(); showSub(addSub); setTimeout(() => $("taskInput").focus(), 80); };
   $("mThemeNav").onclick = (e) => { e.stopPropagation(); showSub(themeSub); };
   $("mStartNav").onclick = (e) => {
@@ -860,8 +941,7 @@ function init(){
   migrateLegacyKeys();
   noteSave(store.probe());
   const savedHabits = store.get(KEY_HABITS, null);
-  if(Array.isArray(savedHabits)) habits = savedHabits.filter(isPlainObject);
-  else { habits = defaultHabits(); saveHabits(); }
+  habits = Array.isArray(savedHabits) ? savedHabits.filter(isPlainObject) : [];
   startDate = store.get(KEY_START, null);
   if(!isDateKey(startDate)){ startDate = dateKey(new Date()); store.set(KEY_START, startDate); }
   const theme = store.get(KEY_THEME, "light");
